@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build && node tools/pack-vercel.js",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "build": {
+    "env": {
+      "SITE_URL": "https://littlefoundersclub.vercel.app"
+    }
+  }
+}

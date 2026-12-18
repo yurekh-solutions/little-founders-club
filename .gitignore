@@ -4,5 +4,6 @@ node_modules/
 *.log
 .DS_Store
 __pycache__/
+dist/
 verification/
 kidpreneurs-hero.png

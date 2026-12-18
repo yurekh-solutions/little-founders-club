@@ -1402,16 +1402,6 @@ details[open] .faq-plus:after {
   font-size: 10px;
   color: #77756b;
 }
-.footer-bottom a {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.footer-bottom a:hover,
-.footer-bottom a:focus-visible {
-  color: var(--pink);
-}
 .footer-bottom .pink-text {
   font-size: 14px;
 }

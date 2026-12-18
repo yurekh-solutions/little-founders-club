@@ -1168,6 +1168,25 @@ h1 {
   overflow: hidden;
   box-shadow: 0 14px 34px rgba(68, 38, 60, 0.08);
 }
+.brand-art {
+  max-width: 880px;
+  margin: 44px auto 0;
+}
+.brand-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 26px;
+  border: 1px solid #ece2c4;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(68, 38, 60, 0.1);
+}
+.brand-art figcaption {
+  margin-top: 12px;
+  font-size: 11px;
+  color: #77756b;
+  text-align: center;
+}
 .faq-product img {
   display: block;
   width: 100%;

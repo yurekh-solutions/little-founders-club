@@ -326,9 +326,9 @@ summary:focus-visible {
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 53px;
-  min-height: 646px;
-  padding-top: 57px;
-  padding-bottom: 80px;
+  min-height: 560px;
+  padding-top: 42px;
+  padding-bottom: 54px;
 }
 .hero-copy {
   position: relative;
@@ -347,9 +347,9 @@ summary:focus-visible {
   border-radius: 50%;
 }
 h1 {
-  font-size: 70px;
+  font-size: 62px;
   line-height: 1.1;
-  letter-spacing: -2.3px;
+  letter-spacing: -1.8px;
 }
 .highlight {
   position: relative;
@@ -370,7 +370,7 @@ h1 {
   font-size: 20px;
   color: var(--ink);
   line-height: 1.5;
-  margin-top: 30px;
+  margin-top: 22px;
   font-weight: 500;
 }
 .hero-body {
@@ -383,7 +383,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 23px;
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .hero-note {
   display: flex;
@@ -1582,10 +1582,10 @@ dialog::backdrop {
 }
 @media (min-width: 1440px) {
   .hero {
-    min-height: 680px;
+    min-height: 580px;
   }
   .hero-visual {
-    height: 480px;
+    height: 460px;
   }
   .hero-body {
     font-size: 15px;
@@ -1594,7 +1594,21 @@ dialog::backdrop {
     width: 104%;
   }
   h1 {
-    font-size: 75px;
+    font-size: 66px;
+  }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .hero {
+    min-height: auto;
+  }
+  .hero-description {
+    margin-top: 16px;
+  }
+  .hero-buttons {
+    margin-top: 20px;
+  }
+  h1 {
+    font-size: 54px;
   }
 }
 @media (max-width: 1150px) {

@@ -31,6 +31,7 @@ const pages = [
   "how-it-works.html",
   "contact.html",
   "cart.html",
+  "request-kit.html",
   "bookmark.html",
   "bracelet.html",
   "blogs.html",
@@ -172,8 +173,8 @@ test("page has one H1, unique IDs, valid internal links, and local images", (t) 
   assert.ok(!html.includes("0a9cb32e"));
   assert.equal(document.querySelectorAll("dialog[open]").length, 0);
 });
-test("all thirty pages have working links, shared navigation, and accessible structure", (t) => {
-  assert.equal(pages.length, 30);
+test("all thirty-one pages have working links, shared navigation, and accessible structure", (t) => {
+  assert.equal(pages.length, 31);
   for (const page of pages) {
     const { document } = fixture(t, null, false, page);
     assert.equal(document.querySelectorAll("h1").length, 1, page);
@@ -987,6 +988,66 @@ test("affiliate application requires adult acknowledgment, previews safely, and 
   );
   assert.equal($("#affiliate-whatsapp").hasAttribute("href"), false);
 });
+test("Founders Kit request page preselects a kit, validates quantity, and previews a WhatsApp request", (t) => {
+  const { $, window, opened, document } = fixture(
+    t,
+    null,
+    false,
+    "request-kit.html",
+    "?kit=bracelet",
+  );
+  const form = $("#request-form");
+  const submit = () =>
+    form.dispatchEvent(
+      new window.Event("submit", { bubbles: true, cancelable: true }),
+    );
+  assert.equal($("#request-kit").value, "bracelet");
+  assert.equal(
+    $('#main-nav a[href="products.html"]').getAttribute("aria-current"),
+    "location",
+  );
+  assert.equal(document.querySelectorAll(".request-kit").length, 2);
+  submit();
+  assert.equal($("[data-preview-panel]").hidden, true);
+  $('input[name="adult"]').checked = true;
+  $("#request-kit").value = "both";
+  $("#request-quantity").value = "3";
+  $("#request-name").value = "Asha";
+  $("#request-city").value = "Pune";
+  submit();
+  assert.equal(opened.length, 0);
+  const url = new URL($("#request-whatsapp").href);
+  const message = url.searchParams.get("text");
+  assert.equal(url.pathname, "/918425047309");
+  assert.equal($("[data-message-preview]").textContent, message);
+  assert.ok(message.includes("request a Founders Kit"));
+  assert.ok(message.includes("Bookmark & Sticker Co. — Quantity: 3"));
+  assert.ok(message.includes("Bracelet & Charm Studio — Quantity: 3"));
+  assert.ok(message.includes("Total kits: 6"));
+  assert.ok(message.includes("Parent / guardian: Asha"));
+  assert.ok(message.includes("Delivery city: Pune"));
+  assert.equal(window.localStorage.length, 0);
+  $("#request-quantity").dispatchEvent(
+    new window.Event("input", { bubbles: true }),
+  );
+  assert.equal($("#request-whatsapp").hasAttribute("href"), false);
+  for (const [selection, quantity] of [
+    ["bookmark", "0"],
+    ["bookmark", "100"],
+    ["bookmark", "1.5"],
+    ["constructor", "1"],
+    ["mini-market-planner", "1"],
+  ])
+    assert.equal(buildInquiryMessage("request", selection, { quantity }), null);
+  for (const page of ["index.html", "kits.html", "bookmark.html"]) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, page), "utf8"));
+    assert.ok(
+      dom.window.document.querySelector('a[href^="request-kit.html"]'),
+      page,
+    );
+    dom.window.close();
+  }
+});
 test("legal drafts clearly identify unresolved details and are linked from every footer", (t) => {
   const drafts = [
     "terms",
@@ -1080,8 +1141,8 @@ test("SEO metadata is unique, honest, and stays noindex without a configured dom
       );
     dom.window.close();
   }
-  assert.equal(titles.size, 30);
-  assert.equal(descriptions.size, 30);
+  assert.equal(titles.size, 31);
+  assert.equal(descriptions.size, 31);
   assert.ok(
     fs
       .readFileSync(path.join(root, "robots.txt"), "utf8")
@@ -1102,7 +1163,7 @@ test("configured-domain build produces absolute SEO and sitemap while rejecting 
   try {
     build("https://littlefoundersclub.com");
     const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
-    assert.equal((sitemap.match(/<loc>/g) || []).length, 24);
+    assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
     for (const page of pages) {
       const dom = new JSDOM(fs.readFileSync(path.join(root, page), "utf8"));
       const doc = dom.window.document;

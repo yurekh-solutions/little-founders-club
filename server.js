@@ -19,6 +19,7 @@ const PUBLIC_FILES = new Set([
   "/how-it-works.html",
   "/contact.html",
   "/cart.html",
+  "/request-kit.html",
   "/bookmark.html",
   "/bracelet.html",
   "/blogs.html",

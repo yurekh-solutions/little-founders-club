@@ -19,6 +19,7 @@ const PAGES = [
   "how-it-works",
   "contact",
   "cart",
+  "request-kit",
   "bookmark",
   "bracelet",
   "blogs",
@@ -194,7 +195,7 @@ async function main() {
     const routes = await evaluate(
       `Promise.all(${JSON.stringify(PAGES)}.map(async p=>{const r=await fetch('${ORIGIN}/'+p+'.html');return {page:p,status:r.status}}))`,
     );
-    assert.equal(routes.length, 30);
+    assert.equal(routes.length, 31);
     routes.forEach((r) => assert.equal(r.status, 200, r.page));
     const matrix = [];
     for (const [width, height] of VIEWS) {
@@ -211,7 +212,7 @@ async function main() {
           `${slug} overflows ${layout.overflow}px at ${width}x${height}`,
         );
       }
-      console.log(`Verified 30 pages at ${width}x${height}`);
+      console.log(`Verified 31 pages at ${width}x${height}`);
     }
     await viewport(1440, 900);
     await navigate("index.html");

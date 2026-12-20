@@ -1762,6 +1762,74 @@ body {
     transform: translateY(0);
   }
 }
+.request-art {
+  padding: 12px;
+  margin: 28px 0 0;
+}
+.request-art img {
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+.request-art figcaption {
+  font-family: var(--display);
+  font-size: 15px;
+  text-align: center;
+  padding: 14px 0 4px;
+}
+.request-more {
+  margin-top: 72px;
+}
+.request-heading {
+  font-size: 32px;
+}
+.request-kits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+.request-kit {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.request-kit img {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.request-kit .blog-meta {
+  margin: 6px 0 0;
+}
+.request-kit h3 {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.request-kit > p:not(.blog-meta) {
+  font-size: 12px;
+  line-height: 1.75;
+}
+.request-kit .text-link {
+  font-size: 12px;
+  margin-top: auto;
+}
+.request-steps {
+  padding: 26px 28px;
+}
+.request-steps h3 {
+  font-size: 24px;
+}
+.request-steps ol {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
 @media (min-width: 1600px) {
   .container {
     max-width: 1400px;

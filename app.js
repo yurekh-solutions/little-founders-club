@@ -214,6 +214,22 @@ function findDiscoveries(answers = {}) {
   };
 }
 function buildInquiryMessage(intent, selection, details = {}, cart = []) {
+  if (intent === "request") {
+    const ids = selection === "both" ? Object.keys(KIT_CATALOG) : [selection];
+    const quantity = Number(details.quantity);
+    if (
+      !ids.every((id) => Object.hasOwn(KIT_CATALOG, id)) ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      quantity > MAX_QUANTITY
+    )
+      return null;
+    return buildQuoteMessage(
+      ids.map((id) => ({ id, quantity })),
+      details,
+      "I’d like to request a Founders Kit.",
+    );
+  }
   if (intent === "kit") {
     if (selection !== "cart" && !Object.hasOwn(KIT_CATALOG, selection))
       return null;
@@ -329,9 +345,13 @@ function cleanDetail(value, limit) {
         .slice(0, limit)
     : "";
 }
-function buildQuoteMessage(cart, details = {}) {
+function buildQuoteMessage(
+  cart,
+  details = {},
+  opening = "I’d like a quotation.",
+) {
   const items = sanitizeCart(cart);
-  const lines = ["Hello Little Founders Club! I’d like a quotation.", ""];
+  const lines = [`Hello Little Founders Club! ${opening}`, ""];
   if (items.length) {
     items.forEach((item, index) =>
       lines.push(
@@ -602,6 +622,12 @@ function initializeWebsite() {
       selection.value = params.get("offer");
     intent.addEventListener("change", syncSelection);
   }
+  const requestForm = $("#request-form");
+  if (requestForm) {
+    const kit = new URLSearchParams(window.location.search).get("kit");
+    if ([...requestForm.elements.kit.options].some((o) => o.value === kit))
+      requestForm.elements.kit.value = kit;
+  }
   $$("[data-inquiry-form]").forEach((form) => {
     form.querySelector('[type="submit"]').disabled = false;
     ["input", "change", "reset"].forEach((event) =>
@@ -612,8 +638,9 @@ function initializeWebsite() {
       invalidatePreview(form);
       if (!form.reportValidity() || !form.elements.adult.checked) return;
       const values = Object.fromEntries(new FormData(form));
-      const intent =
-        form.dataset.inquiryForm === "affiliate" ? "affiliate" : values.intent;
+      const intent = ["affiliate", "request"].includes(form.dataset.inquiryForm)
+        ? form.dataset.inquiryForm
+        : values.intent;
       const message = buildInquiryMessage(intent, values.kit, values, cart);
       const status = form.querySelector("[data-form-status]");
       if (message === null) {
@@ -767,6 +794,7 @@ function initializeWebsite() {
             "kits.html",
             "books.html",
             "products.html",
+            "request-kit.html",
           ].includes(current)
         ? "products.html"
         : [

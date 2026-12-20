@@ -224,11 +224,13 @@ function buildInquiryMessage(intent, selection, details = {}, cart = []) {
       quantity > MAX_QUANTITY
     )
       return null;
-    return buildQuoteMessage(
-      ids.map((id) => ({ id, quantity })),
-      details,
-      "I’d like to request a Founders Kit.",
-    );
+    return [
+      "Hello Little Founders Club! I’d like to request a Founders Kit.",
+      "",
+      ...ids.map((id) => `${KIT_CATALOG[id].name} × ${quantity}`),
+      "",
+      "Could you share the price, availability, and delivery details?",
+    ].join("\n");
   }
   if (intent === "kit") {
     if (selection !== "cart" && !Object.hasOwn(KIT_CATALOG, selection))
@@ -345,13 +347,9 @@ function cleanDetail(value, limit) {
         .slice(0, limit)
     : "";
 }
-function buildQuoteMessage(
-  cart,
-  details = {},
-  opening = "I’d like a quotation.",
-) {
+function buildQuoteMessage(cart, details = {}) {
   const items = sanitizeCart(cart);
-  const lines = [`Hello Little Founders Club! ${opening}`, ""];
+  const lines = ["Hello Little Founders Club! I’d like a quotation.", ""];
   if (items.length) {
     items.forEach((item, index) =>
       lines.push(
@@ -624,9 +622,20 @@ function initializeWebsite() {
   }
   const requestForm = $("#request-form");
   if (requestForm) {
-    const kit = new URLSearchParams(window.location.search).get("kit");
-    if ([...requestForm.elements.kit.options].some((o) => o.value === kit))
-      requestForm.elements.kit.value = kit;
+    const { kit, quantity, adult } = requestForm.elements;
+    const selectedKit = new URLSearchParams(window.location.search).get("kit");
+    if ([...kit.options].some((option) => option.value === selectedKit))
+      kit.value = selectedKit;
+    requestForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!requestForm.reportValidity() || !adult.checked) return;
+      const url = buildInquiryUrl("request", kit.value, {
+        quantity: quantity.value,
+      });
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    });
+    requestForm.querySelector('[type="submit"]').disabled = false;
+    requestForm.hidden = false;
   }
   $$("[data-inquiry-form]").forEach((form) => {
     form.querySelector('[type="submit"]').disabled = false;
@@ -638,9 +647,8 @@ function initializeWebsite() {
       invalidatePreview(form);
       if (!form.reportValidity() || !form.elements.adult.checked) return;
       const values = Object.fromEntries(new FormData(form));
-      const intent = ["affiliate", "request"].includes(form.dataset.inquiryForm)
-        ? form.dataset.inquiryForm
-        : values.intent;
+      const intent =
+        form.dataset.inquiryForm === "affiliate" ? "affiliate" : values.intent;
       const message = buildInquiryMessage(intent, values.kit, values, cart);
       const status = form.querySelector("[data-form-status]");
       if (message === null) {
@@ -777,7 +785,11 @@ function initializeWebsite() {
   $$(".product-quote").forEach((link) => {
     link.href = buildWhatsAppUrl([{ id: link.dataset.product, quantity: 1 }]);
   });
-  const current = window.location.pathname.split("/").pop() || "index.html";
+  const pageFile = (pathname) => {
+    const slug = pathname.replace(/\/$/, "").split("/").pop() || "index";
+    return `${slug.replace(/\.html$/, "")}.html`;
+  };
+  const current = pageFile(window.location.pathname);
   const sectionPage = [
     "first-business.html",
     "cost-price-profit.html",
@@ -805,7 +817,7 @@ function initializeWebsite() {
           ? "about.html"
           : current;
   $$("#main-nav a").forEach((link) => {
-    if (link.getAttribute("href") === sectionPage)
+    if (pageFile(new URL(link.href).pathname) === sectionPage)
       link.setAttribute(
         "aria-current",
         current === sectionPage ? "page" : "location",

@@ -988,7 +988,7 @@ test("affiliate application requires adult acknowledgment, previews safely, and 
   );
   assert.equal($("#affiliate-whatsapp").hasAttribute("href"), false);
 });
-test("Founders Kit request page preselects a kit, validates quantity, and previews a WhatsApp request", (t) => {
+test("Founders Kit page opens a prefilled WhatsApp request after one valid action", (t) => {
   const { $, window, opened, document } = fixture(
     t,
     null,
@@ -1007,30 +1007,37 @@ test("Founders Kit request page preselects a kit, validates quantity, and previe
     "location",
   );
   assert.equal(document.querySelectorAll(".request-kit").length, 2);
-  submit();
-  assert.equal($("[data-preview-panel]").hidden, true);
-  $('input[name="adult"]').checked = true;
-  $("#request-kit").value = "both";
-  $("#request-quantity").value = "3";
-  $("#request-name").value = "Asha";
-  $("#request-city").value = "Pune";
+  assert.equal(form.hidden, false);
+  assert.equal($("#request-submit").disabled, false);
+  assert.deepEqual(
+    [...form.elements].map((field) => field.name).filter(Boolean),
+    ["kit", "quantity", "adult"],
+  );
+  assert.equal($("[data-preview-panel]"), null);
   submit();
   assert.equal(opened.length, 0);
-  const url = new URL($("#request-whatsapp").href);
+  $('input[name="adult"]').checked = true;
+  for (const invalid of ["", "0", "100", "1.5"]) {
+    $("#request-quantity").value = invalid;
+    submit();
+  }
+  assert.equal(opened.length, 0);
+  $("#request-kit").value = "both";
+  $("#request-quantity").value = "3";
+  submit();
+  assert.equal(opened.length, 1);
+  const [href, target, features] = opened[0];
+  const url = new URL(href);
   const message = url.searchParams.get("text");
+  assert.equal(url.origin, "https://wa.me");
   assert.equal(url.pathname, "/918425047309");
-  assert.equal($("[data-message-preview]").textContent, message);
+  assert.equal(target, "_blank");
+  assert.equal(features, "noopener,noreferrer");
   assert.ok(message.includes("request a Founders Kit"));
-  assert.ok(message.includes("Bookmark & Sticker Co. — Quantity: 3"));
-  assert.ok(message.includes("Bracelet & Charm Studio — Quantity: 3"));
-  assert.ok(message.includes("Total kits: 6"));
-  assert.ok(message.includes("Parent / guardian: Asha"));
-  assert.ok(message.includes("Delivery city: Pune"));
+  assert.ok(message.includes("Bookmark & Sticker Co. × 3"));
+  assert.ok(message.includes("Bracelet & Charm Studio × 3"));
+  assert.ok(message.includes("price, availability, and delivery"));
   assert.equal(window.localStorage.length, 0);
-  $("#request-quantity").dispatchEvent(
-    new window.Event("input", { bubbles: true }),
-  );
-  assert.equal($("#request-whatsapp").hasAttribute("href"), false);
   for (const [selection, quantity] of [
     ["bookmark", "0"],
     ["bookmark", "100"],
@@ -1039,14 +1046,32 @@ test("Founders Kit request page preselects a kit, validates quantity, and previe
     ["mini-market-planner", "1"],
   ])
     assert.equal(buildInquiryMessage("request", selection, { quantity }), null);
-  for (const page of ["index.html", "kits.html", "bookmark.html"]) {
+  for (const [page, selector] of [
+    ["index.html", '.hero-buttons a[href="request-kit.html"]'],
+    ["kits.html", '#kits a[href="request-kit.html"]'],
+    [
+      "bookmark.html",
+      '.product-actions a[href="request-kit.html?kit=bookmark"]',
+    ],
+    [
+      "bracelet.html",
+      '.product-actions a[href="request-kit.html?kit=bracelet"]',
+    ],
+    ["first-business.html", '.article-body a[href="request-kit.html"]'],
+  ]) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, page), "utf8"));
-    assert.ok(
-      dom.window.document.querySelector('a[href^="request-kit.html"]'),
-      page,
-    );
+    assert.ok(dom.window.document.querySelector(selector), page);
     dom.window.close();
   }
+  const fallback = new JSDOM(
+    fs.readFileSync(path.join(root, "request-kit.html"), "utf8"),
+  );
+  assert.ok(fallback.window.document.querySelector("#request-form").hidden);
+  assert.equal(
+    new URL(fallback.window.document.querySelector("noscript a").href).origin,
+    "https://wa.me",
+  );
+  fallback.window.close();
 });
 test("legal drafts clearly identify unresolved details and are linked from every footer", (t) => {
   const drafts = [
@@ -1152,7 +1177,7 @@ test("SEO metadata is unique, honest, and stays noindex without a configured dom
     !fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("<loc>"),
   );
 });
-test("configured-domain build produces absolute SEO and sitemap while rejecting invalid origins", () => {
+test("configured-domain build and deploy package use clean SEO URLs and reject invalid origins", () => {
   const { execFileSync, spawnSync } = require("node:child_process");
   const build = (value) =>
     execFileSync(process.execPath, [path.join(root, "tools/build-pages.js")], {
@@ -1160,10 +1185,21 @@ test("configured-domain build produces absolute SEO and sitemap while rejecting 
       env: { ...process.env, SITE_URL: value },
       stdio: "pipe",
     });
+  const {
+    build: {
+      env: { SITE_URL: productionOrigin },
+    },
+  } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   try {
-    build("https://littlefoundersclub.com");
+    build(productionOrigin);
     const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
     assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
+    assert.ok(!sitemap.includes(".html"));
+    assert.ok(
+      fs
+        .readFileSync(path.join(root, "robots.txt"), "utf8")
+        .includes(`Sitemap: ${productionOrigin}/sitemap.xml`),
+    );
     for (const page of pages) {
       const dom = new JSDOM(fs.readFileSync(path.join(root, page), "utf8"));
       const doc = dom.window.document;
@@ -1175,21 +1211,33 @@ test("configured-domain build produces absolute SEO and sitemap while rejecting 
         "affiliate-disclosure.html",
         "accessibility.html",
       ].includes(page);
+      const canonical = `${productionOrigin}/${page === "index.html" ? "" : page.replace(/\.html$/, "")}`;
+      assert.equal(doc.querySelector('link[rel="canonical"]').href, canonical);
       assert.equal(
-        doc.querySelector('link[rel="canonical"]').href,
-        `https://littlefoundersclub.com/${page === "index.html" ? "" : page}`,
+        doc.querySelector('meta[property="og:url"]').content,
+        canonical,
       );
       assert.equal(
         doc.querySelector('meta[name="robots"]').content.startsWith("noindex"),
         excluded,
       );
-      assert.equal(
-        sitemap.includes(
-          `<loc>https://littlefoundersclub.com/${page === "index.html" ? "" : page}</loc>`,
-        ),
-        !excluded,
-      );
+      assert.equal(sitemap.includes(`<loc>${canonical}</loc>`), !excluded);
       dom.window.close();
+    }
+    execFileSync(process.execPath, [path.join(root, "tools/pack-vercel.js")], {
+      cwd: root,
+      stdio: "pipe",
+    });
+    for (const [page, selector] of [
+      ["index.html", '.hero-buttons a[href="/request-kit"]'],
+      ["bookmark.html", '.product-actions a[href="/request-kit?kit=bookmark"]'],
+      ["request-kit.html", '.request-kit a[href="/bracelet"]'],
+    ]) {
+      const deployed = new JSDOM(
+        fs.readFileSync(path.join(root, "dist", page), "utf8"),
+      );
+      assert.ok(deployed.window.document.querySelector(selector), page);
+      deployed.window.close();
     }
     for (const value of [
       "http://littlefoundersclub.com",

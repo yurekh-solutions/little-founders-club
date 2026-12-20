@@ -11,14 +11,26 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist);
 
 for (const file of fs.readdirSync(root)) {
-  if (
-    /\.(?:html|css)$/.test(file) ||
+  const source = path.join(root, file);
+  const output = path.join(dist, file);
+  if (file.endsWith(".html")) {
+    // Match Vercel cleanUrls without changing the local preview links.
+    const html = fs
+      .readFileSync(source, "utf8")
+      .replace(
+        /\bhref="([a-z0-9-]+)\.html(?=["?#])/g,
+        (_, slug) => `href="/${slug === "index" ? "" : slug}`,
+      );
+    fs.writeFileSync(output, html);
+  } else if (
+    file.endsWith(".css") ||
     file === "app.js" ||
     file === "favicon.svg" ||
     file === "robots.txt" ||
     file === "sitemap.xml"
-  )
-    fs.copyFileSync(path.join(root, file), path.join(dist, file));
+  ) {
+    fs.copyFileSync(source, output);
+  }
 }
 fs.cpSync(path.join(root, "assets"), path.join(dist, "assets"), {
   recursive: true,

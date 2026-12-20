@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#faf8f0" />
     <meta
       name="description"
-      content="Request a Little Founders Club Founders Kit for ages 6–11. Choose a kit and quantity, then confirm pricing and delivery on WhatsApp."
+      content="Explore first business kits for kids ages 6–11. Choose bookmark and sticker making or bracelet and charm making, then ask for pricing and delivery on WhatsApp."
     />
-    <title>Request a Founders Kit — Little Founders Club</title>
+    <title>Request a Founders Kit for Kids — Little Founders Club</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -28,44 +28,44 @@
     />
     <meta
       property="og:title"
-      content="Request a Founders Kit — Little Founders Club"
+      content="Request a Founders Kit for Kids — Little Founders Club"
       data-seo="true"
     />
     <meta
       property="og:description"
-      content="Request a Little Founders Club Founders Kit for ages 6–11. Choose a kit and quantity, then confirm pricing and delivery on WhatsApp."
+      content="Explore first business kits for kids ages 6–11. Choose bookmark and sticker making or bracelet and charm making, then ask for pricing and delivery on WhatsApp."
       data-seo="true"
     />
     <meta property="og:type" content="website" data-seo="true" />
     <meta
       property="og:image"
-      content="assets/founders-kit.webp"
+      content="assets/bookmark-kit.webp"
       data-seo="true"
     />
     <meta
       property="og:image:alt"
-      content="Little Founders Club packaging with beads, bracelets, and markers"
+      content="Bookmark &amp; Sticker Co. kit box"
       data-seo="true"
     />
     <meta name="twitter:card" content="summary_large_image" data-seo="true" />
     <meta
       name="twitter:title"
-      content="Request a Founders Kit — Little Founders Club"
+      content="Request a Founders Kit for Kids — Little Founders Club"
       data-seo="true"
     />
     <meta
       name="twitter:description"
-      content="Request a Little Founders Club Founders Kit for ages 6–11. Choose a kit and quantity, then confirm pricing and delivery on WhatsApp."
+      content="Explore first business kits for kids ages 6–11. Choose bookmark and sticker making or bracelet and charm making, then ask for pricing and delivery on WhatsApp."
       data-seo="true"
     />
     <meta
       name="twitter:image"
-      content="assets/founders-kit.webp"
+      content="assets/bookmark-kit.webp"
       data-seo="true"
     />
     <meta
       name="twitter:image:alt"
-      content="Little Founders Club packaging with beads, bracelets, and markers"
+      content="Bookmark &amp; Sticker Co. kit box"
       data-seo="true"
     />
     <script type="application/ld+json" data-seo="true">
@@ -81,7 +81,7 @@
               {
                 "@type": "ListItem",
                 "position": 2,
-                "name": "Request a Founders Kit"
+                "name": "Request a Founders Kit for Kids"
               }
             ]
           }
@@ -211,49 +211,36 @@
     <main id="main">
       <nav class="container breadcrumbs" aria-label="Breadcrumb">
         <a href="index.html">Home</a><span aria-hidden="true">/</span
-        ><span aria-current="page">Request a Founders Kit</span>
+        ><span aria-current="page">Request a Founders Kit for Kids</span>
       </nav>
       <section class="section container request-page">
         <div class="contact-grid">
           <div class="contact-copy">
-            <p class="eyebrow">A WHOLE LITTLE BUSINESS. IN ONE HAPPY BOX.</p>
-            <h1>
-              Request your<br /><span class="pink-text">Founders Kit.</span>
-            </h1>
+            <p class="eyebrow">FIRST BUSINESS KITS FOR AGES 6–11</p>
+            <h1>Request a <span class="pink-text">Founders Kit</span></h1>
             <p class="page-intro">
-              Supplies to make it, a playbook to price it, and a shop sign to
-              sell it. Tell us which kit and how many — we’ll confirm the
-              details with you on WhatsApp.
+              Make bookmarks or bracelets and practice running a little shop.
+              Ask about pricing and delivery on WhatsApp.
             </p>
-            <figure class="glass-panel request-art">
-              <img
-                src="assets/founders-kit.webp"
-                width="1400"
-                height="980"
-                fetchpriority="high"
-                alt="Little Founders Club packaging with beads, bracelets, and markers"
-              />
-              <figcaption>An idea today. A little shop tomorrow.</figcaption>
-            </figure>
+            <a class="text-link" href="#compare-kits"
+              >Compare the two kits
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
           </div>
           <form
             id="request-form"
             class="glass-panel contact-form"
-            data-inquiry-form="request"
             method="post"
+            hidden
           >
-            <p class="eyebrow">YOU REVIEW. YOU CHOOSE TO SEND.</p>
-            <h2>Your kit request</h2>
-            <p>
-              Optional adult details, a visible preview, and a separate step to
-              open WhatsApp. Do not include a child’s personal information.
-            </p>
-            <label for="request-kit">Choose your Founders Kit</label
+            <h2>Choose your kit</h2>
+            <label for="request-kit">Founders Kit</label
             ><select id="request-kit" name="kit">
               <option value="bookmark">Bookmark &amp; Sticker Co.</option>
               <option value="bracelet">Bracelet &amp; Charm Studio</option>
-              <option value="both">Both kits</option></select
-            ><label for="request-quantity">How many of each kit?</label
+              <option value="both">Both kits</option>
+            </select>
+            <label for="request-quantity">Quantity per kit</label
             ><input
               id="request-quantity"
               name="quantity"
@@ -264,83 +251,50 @@
               step="1"
               value="1"
               required
-            /><label for="request-name"
-              >Parent / guardian name <span>(optional)</span></label
-            ><input
-              id="request-name"
-              name="name"
-              maxlength="80"
-              autocomplete="name"
-            /><label for="request-city"
-              >Delivery city <span>(optional)</span></label
-            ><input
-              id="request-city"
-              name="city"
-              maxlength="80"
-              autocomplete="address-level2"
-            /><label for="request-note"
-              >Anything else? <span>(optional)</span></label
-            ><textarea
-              id="request-note"
-              name="note"
-              maxlength="300"
-              rows="3"
-              placeholder="Gift timing, a group size, or a question — without child details"
-            ></textarea
-            ><label class="adult-consent"
-              ><input type="checkbox" name="adult" required /> I am age 18 or
-              older and manage this kit request as an adult.</label
-            ><button id="request-submit" class="button" type="submit" disabled>
-              Prepare my kit request
-              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            />
+            <label class="adult-consent"
+              ><input type="checkbox" name="adult" required /> I’m 18 or
+              older.</label
+            >
+            <button
+              id="request-submit"
+              class="button whatsapp-button"
+              type="submit"
+              disabled
+            >
+              Request on WhatsApp
+              <svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>
             </button>
             <p class="small-note">
-              Prices, availability, shipping charges, and delivery timelines are
-              confirmed in your quotation. This website does not store these
-              fields; opening WhatsApp shares the prepared text with that
-              service.
+              WhatsApp opens with your kit and quantity. Review the message and
+              tap Send there. No payment or order is made here.
             </p>
-            <p
-              id="request-status"
-              data-form-status
-              class="form-status"
-              role="status"
-              hidden
-            ></p>
-            <section class="message-panel" data-preview-panel hidden>
-              <h3>Your message preview</h3>
-              <pre data-message-preview></pre>
+          </form>
+          <noscript
+            ><div class="glass-panel contact-form">
+              <h2>Request your kit</h2>
+              <p>
+                Parents and guardians can tell us which kit they’d like on
+                WhatsApp.
+              </p>
               <a
-                id="request-whatsapp"
-                data-message-link
                 class="button whatsapp-button"
+                href="https://wa.me/918425047309?text=Hello%20Little%20Founders%20Club!%20I%E2%80%99d%20like%20a%20quotation.%0A%0AI%E2%80%99d%20like%20help%20choosing%20a%20first%20business%20kit.%0A%0A%0APlease%20share%20prices%2C%20availability%2C%20shipping%20charges%2C%20and%20delivery%20timelines.%0AThis%20is%20a%20quotation%20request%2C%20not%20a%20confirmed%20order."
                 target="_blank"
                 rel="noopener noreferrer"
-                hidden
-                >Open WhatsApp
+                >Request on WhatsApp
                 <svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg
-              ></a>
-              <p class="small-note">
-                Review again and press Send in WhatsApp yourself. Preparing this
-                preview does not place an order or take a payment.
-              </p>
-            </section>
-            <noscript
-              ><p>
-                The preview needs JavaScript.
-                <a
-                  href="https://wa.me/918425047309"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Request your kit on WhatsApp</a
-                >
-                instead.
-              </p></noscript
-            >
-          </form>
+              ></a></div
+          ></noscript>
         </div>
-        <div class="request-more">
-          <h2 class="request-heading">Two kits. One big first step.</h2>
+        <section
+          class="request-more"
+          id="compare-kits"
+          aria-labelledby="request-kits-heading"
+        >
+          <h2 class="request-heading" id="request-kits-heading">
+            Compare first business kits for kids
+          </h2>
           <div class="request-kits">
             <article class="glass-panel request-kit">
               <img
@@ -382,19 +336,24 @@
                   <use href="#i-arrow" /></svg
               ></a>
             </article>
-            <div class="glass-panel request-steps">
-              <h3>How your request works</h3>
-              <ol>
-                <li>Choose a kit and how many you’d like.</li>
-                <li>Review the message preview we prepare for you.</li>
-                <li>
-                  Press Send in WhatsApp. We reply with pricing, availability,
-                  and delivery.
-                </li>
-              </ol>
-            </div>
           </div>
-        </div>
+          <div class="glass-panel request-questions">
+            <h3>Questions parents ask</h3>
+            <dl>
+              <dt>What age are the kits for?</dt>
+              <dd>
+                Both kits are designed for ages 6–11 with adult supervision.
+                They contain small parts and are not suitable for children under
+                3.
+              </dd>
+              <dt>How much does a Founders Kit cost?</dt>
+              <dd>
+                Ask on WhatsApp for the current price, availability, shipping
+                charges, and estimated delivery to your city.
+              </dd>
+            </dl>
+          </div>
+        </section>
       </section>
     </main>
     <footer class="site-footer">

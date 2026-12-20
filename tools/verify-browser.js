@@ -225,6 +225,8 @@ async function main() {
     await screenshot("desktop-home");
     await navigate("products.html");
     await screenshot("desktop-collections");
+    await navigate("request-kit.html");
+    await screenshot("request-desktop");
     const interactions = [];
     for (const [width, height] of [
       [320, 640],
@@ -303,6 +305,35 @@ async function main() {
     await screenshot("mobile-home");
     await navigate("products.html");
     await screenshot("mobile-collections");
+    await navigate("request-kit.html?kit=bracelet");
+    await screenshot("request-phone");
+    const kitHandoff = await evaluate(`(() => {
+      const calls = [];
+      const originalOpen = window.open;
+      window.open = (url) => calls.push(url);
+      try {
+        const form = document.querySelector('#request-form');
+        const { kit, quantity, adult } = form.elements;
+        const submit = document.querySelector('#request-submit');
+        submit.click();
+        const beforeConsent = calls.length;
+        adult.checked = true;
+        quantity.value = '2';
+        submit.click();
+        return { visible: form.getClientRects().length > 0, beforeConsent, calls };
+      } finally {
+        window.open = originalOpen;
+      }
+    })()`);
+    assert.ok(kitHandoff.visible, "Kit request must be visible");
+    assert.equal(kitHandoff.beforeConsent, 0);
+    assert.equal(kitHandoff.calls.length, 1);
+    const requestUrl = new URL(kitHandoff.calls[0]);
+    assert.equal(requestUrl.origin, "https://wa.me");
+    assert.match(
+      requestUrl.searchParams.get("text"),
+      /Bracelet & Charm Studio × 2/,
+    );
     await command("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });

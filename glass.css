@@ -1762,23 +1762,38 @@ body {
     transform: translateY(0);
   }
 }
-.request-art {
-  padding: 12px;
-  margin: 28px 0 0;
+.request-page h1 {
+  text-wrap: balance;
 }
-.request-art img {
-  width: 100%;
-  height: auto;
-  border-radius: 9px;
+.request-page .contact-copy .text-link {
+  margin-top: 12px;
 }
-.request-art figcaption {
-  font-family: var(--display);
-  font-size: 15px;
-  text-align: center;
-  padding: 14px 0 4px;
+.request-page .contact-form > :is(input, select) {
+  font-size: 16px;
+}
+.request-page .contact-form > label,
+.request-page .contact-form > p.small-note {
+  font-size: 13px;
+}
+.request-page .contact-form > label:not(.adult-consent) {
+  margin-top: 14px;
+}
+.request-page .contact-form > .adult-consent {
+  align-items: center;
+  min-height: 44px;
+  margin-top: 16px;
+}
+.request-page .contact-form > .button {
+  margin-top: 12px;
+}
+.request-page .contact-form .adult-consent input {
+  margin-top: 0;
+}
+.request-page .contact-form > .small-note {
+  line-height: 1.55;
 }
 .request-more {
-  margin-top: 72px;
+  margin-top: clamp(40px, 7vw, 72px);
 }
 .request-heading {
   font-size: 32px;
@@ -1816,19 +1831,28 @@ body {
   font-size: 12px;
   margin-top: auto;
 }
-.request-steps {
-  padding: 26px 28px;
+.request-questions {
+  margin-top: 28px;
+  padding: 24px;
 }
-.request-steps h3 {
+.request-questions h3 {
   font-size: 24px;
 }
-.request-steps ol {
-  margin: 14px 0 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 1.7;
+.request-questions dt {
+  margin-top: 14px;
+  font-weight: 700;
+}
+.request-questions dd {
+  margin: 4px 0 0;
+  line-height: 1.65;
+}
+@media (max-width: 760px) {
+  .request-page .contact-grid {
+    gap: 20px;
+  }
+  .request-page .contact-form {
+    padding-block: 20px;
+  }
 }
 @media (min-width: 1600px) {
   .container {

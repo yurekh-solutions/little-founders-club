@@ -61,7 +61,9 @@ const legalSlugs = [
   "accessibility",
 ];
 const absolute = (file) =>
-  SITE_URL ? `${SITE_URL}/${file === "index.html" ? "" : file}` : "";
+  SITE_URL
+    ? `${SITE_URL}/${file === "index.html" ? "" : file.replace(/\.html$/, "")}`
+    : "";
 function seo(head, filename, title, description, body) {
   head
     .querySelectorAll(
@@ -334,7 +336,7 @@ const articles = [
       ],
       [
         "Finish with a useful question",
-        `<p>At the end, ask what felt fun, what felt hard, and what they would try next time. Write down one small next step, such as testing a different color or making the price sign easier to read. Stop while there is still room for curiosity.</p><p>Want a hands-on starting point? Explore <a href="bookmark.html">Bookmark & Sticker Co.</a> or <a href="bracelet.html">Bracelet & Charm Studio</a>, and choose based on your child’s interests. Kit pricing and availability are confirmed by quotation.</p>`,
+        `<p>At the end, ask what felt fun, what felt hard, and what they would try next time. Write down one small next step, such as testing a different color or making the price sign easier to read. Stop while there is still room for curiosity.</p><p>Want a hands-on starting point? Explore <a href="bookmark.html">Bookmark & Sticker Co.</a> or <a href="bracelet.html">Bracelet & Charm Studio</a>. You can <a href="request-kit.html">request a Founders Kit</a> to ask about pricing, availability, and delivery.</p>`,
       ],
     ],
   },
@@ -468,8 +470,8 @@ page(
 );
 page(
   "request-kit.html",
-  "Request a Founders Kit",
-  "Request a Little Founders Club Founders Kit for ages 6–11. Choose a kit and quantity, then confirm pricing and delivery on WhatsApp.",
+  "Request a Founders Kit for Kids",
+  "Explore first business kits for kids ages 6–11. Choose bookmark and sticker making or bracelet and charm making, then ask for pricing and delivery on WhatsApp.",
   requestKitPage(),
 );
 function requestKitPage() {
@@ -479,18 +481,37 @@ function requestKitPage() {
         `<article class="glass-panel request-kit"><img src="${kit.image}" width="${id === "bookmark" ? 775 : 825}" height="720" loading="lazy" alt="${escape(kit.name)} kit box"><p class="blog-meta">${kit.category}</p><h3>${escape(kit.name)}</h3><p>${escape(kit.description)}</p><a class="text-link" href="${id}.html">See what’s inside ${icon("arrow")}</a></article>`,
     )
     .join("");
-  const steps = [
-    "Choose a kit and how many you’d like.",
-    "Review the message preview we prepare for you.",
-    "Press Send in WhatsApp. We reply with pricing, availability, and delivery.",
-  ];
-  return `<section class="section container request-page"><div class="contact-grid"><div class="contact-copy"><p class="eyebrow">A WHOLE LITTLE BUSINESS. IN ONE HAPPY BOX.</p><h1>Request your<br><span class="pink-text">Founders Kit.</span></h1><p class="page-intro">Supplies to make it, a playbook to price it, and a shop sign to sell it. Tell us which kit and how many — we’ll confirm the details with you on WhatsApp.</p><figure class="glass-panel request-art"><img src="assets/founders-kit.webp" width="1400" height="980" fetchpriority="high" alt="Little Founders Club packaging with beads, bracelets, and markers"><figcaption>An idea today. A little shop tomorrow.</figcaption></figure></div><form id="request-form" class="glass-panel contact-form" data-inquiry-form="request" method="post"><p class="eyebrow">YOU REVIEW. YOU CHOOSE TO SEND.</p><h2>Your kit request</h2><p>Optional adult details, a visible preview, and a separate step to open WhatsApp. Do not include a child’s personal information.</p><label for="request-kit">Choose your Founders Kit</label><select id="request-kit" name="kit">${Object.entries(
-    KIT_CATALOG,
-  )
+  const options = Object.entries(KIT_CATALOG)
     .map(([id, kit]) => `<option value="${id}">${escape(kit.name)}</option>`)
-    .join(
-      "",
-    )}<option value="both">Both kits</option></select><label for="request-quantity">How many of each kit?</label><input id="request-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required><label for="request-name">Parent / guardian name <span>(optional)</span></label><input id="request-name" name="name" maxlength="80" autocomplete="name"><label for="request-city">Delivery city <span>(optional)</span></label><input id="request-city" name="city" maxlength="80" autocomplete="address-level2"><label for="request-note">Anything else? <span>(optional)</span></label><textarea id="request-note" name="note" maxlength="300" rows="3" placeholder="Gift timing, a group size, or a question — without child details"></textarea><label class="adult-consent"><input type="checkbox" name="adult" required> I am age 18 or older and manage this kit request as an adult.</label><button id="request-submit" class="button" type="submit" disabled>Prepare my kit request ${icon("arrow")}</button><p class="small-note">Prices, availability, shipping charges, and delivery timelines are confirmed in your quotation. This website does not store these fields; opening WhatsApp shares the prepared text with that service.</p><p id="request-status" data-form-status class="form-status" role="status" hidden></p><section class="message-panel" data-preview-panel hidden><h3>Your message preview</h3><pre data-message-preview></pre><a id="request-whatsapp" data-message-link class="button whatsapp-button" target="_blank" rel="noopener noreferrer" hidden>Open WhatsApp ${icon("chat")}</a><p class="small-note">Review again and press Send in WhatsApp yourself. Preparing this preview does not place an order or take a payment.</p></section><noscript><p>The preview needs JavaScript. <a href="https://wa.me/918425047309" target="_blank" rel="noopener noreferrer">Request your kit on WhatsApp</a> instead.</p></noscript></form></div><div class="request-more"><h2 class="request-heading">Two kits. One big first step.</h2><div class="request-kits">${kits}<div class="glass-panel request-steps"><h3>How your request works</h3><ol>${steps.map((step) => `<li>${step}</li>`).join("")}</ol></div></div></div></section>`;
+    .join("");
+  const fallback = buildWhatsAppUrl([]);
+  return `<section class="section container request-page">
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow">FIRST BUSINESS KITS FOR AGES 6–11</p>
+        <h1>Request a <span class="pink-text">Founders Kit</span></h1>
+        <p class="page-intro">Make bookmarks or bracelets and practice running a little shop. Ask about pricing and delivery on WhatsApp.</p>
+        <a class="text-link" href="#compare-kits">Compare the two kits ${icon("arrow")}</a>
+      </div>
+      <form id="request-form" class="glass-panel contact-form" method="post" hidden>
+        <h2>Choose your kit</h2>
+        <label for="request-kit">Founders Kit</label><select id="request-kit" name="kit">${options}<option value="both">Both kits</option></select>
+        <label for="request-quantity">Quantity per kit</label><input id="request-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required>
+        <label class="adult-consent"><input type="checkbox" name="adult" required> I’m 18 or older.</label>
+        <button id="request-submit" class="button whatsapp-button" type="submit" disabled>Request on WhatsApp ${icon("chat")}</button>
+        <p class="small-note">WhatsApp opens with your kit and quantity. Review the message and tap Send there. No payment or order is made here.</p>
+      </form>
+      <noscript><div class="glass-panel contact-form"><h2>Request your kit</h2><p>Parents and guardians can tell us which kit they’d like on WhatsApp.</p><a class="button whatsapp-button" href="${escape(fallback)}" target="_blank" rel="noopener noreferrer">Request on WhatsApp ${icon("chat")}</a></div></noscript>
+    </div>
+    <section class="request-more" id="compare-kits" aria-labelledby="request-kits-heading">
+      <h2 class="request-heading" id="request-kits-heading">Compare first business kits for kids</h2>
+      <div class="request-kits">${kits}</div>
+      <div class="glass-panel request-questions"><h3>Questions parents ask</h3><dl>
+        <dt>What age are the kits for?</dt><dd>Both kits are designed for ages 6–11 with adult supervision. They contain small parts and are not suitable for children under 3.</dd>
+        <dt>How much does a Founders Kit cost?</dt><dd>Ask on WhatsApp for the current price, availability, shipping charges, and estimated delivery to your city.</dd>
+      </dl></div>
+    </section>
+  </section>`;
 }
 function inquiryForm(affiliate = false) {
   const prefix = affiliate ? "affiliate" : "contact";
@@ -732,7 +753,7 @@ const eligible = ["index.html", ...generatedPages].filter(
 fs.writeFileSync(
   path.join(root, "robots.txt"),
   SITE_URL
-    ? `User-agent: *\nAllow: /\nDisallow: /cart.html\n${legalSlugs.map((slug) => `Disallow: /${slug}.html\n`).join("")}Sitemap: ${SITE_URL}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n",
 );
 fs.writeFileSync(
